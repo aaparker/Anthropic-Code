@@ -1,0 +1,256 @@
+{
+  "applications": {
+    "SQL Server": {
+      "display_name": "SQL Server",
+      "description": "Microsoft SQL Server database engine and agent",
+      "platform": "windows",
+      "critical": true,
+      "applicable_patch_types": ["SQL", "Windows"],
+      "tests": [
+        {
+          "name": "SQL Server Service Status",
+          "script": "tests/sql/check_service.ps1",
+          "type": "powershell",
+          "description": "Verify MSSQLSERVER service is running",
+          "categories": ["service", "availability"]
+        },
+        {
+          "name": "SQL Server Agent Status",
+          "script": "tests/sql/check_agent.ps1",
+          "type": "powershell",
+          "description": "Verify SQL Server Agent service is running",
+          "categories": ["service"]
+        },
+        {
+          "name": "Database Connectivity",
+          "script": "tests/sql/check_connectivity.ps1",
+          "type": "powershell",
+          "description": "Test actual database connection and basic query",
+          "categories": ["connectivity", "database"]
+        },
+        {
+          "name": "Database Availability",
+          "script": "tests/sql/check_databases.ps1",
+          "type": "powershell",
+          "description": "Verify all user databases are online and accessible",
+          "categories": ["database", "availability"]
+        },
+        {
+          "name": "Recent Backup Status",
+          "script": "tests/sql/check_backups.ps1",
+          "type": "powershell",
+          "description": "Check last backup time for all databases",
+          "categories": ["database", "backup"]
+        }
+      ]
+    },
+    "Windows OS": {
+      "display_name": "Windows OS",
+      "description": "Windows Server operating system health",
+      "platform": "windows",
+      "critical": true,
+      "applicable_patch_types": ["Windows", "SQL", "Filebound"],
+      "tests": [
+        {
+          "name": "Critical Services Status",
+          "script": "tests/windows/check_services.ps1",
+          "type": "powershell",
+          "description": "Verify critical Windows services are running",
+          "categories": ["service", "availability"]
+        },
+        {
+          "name": "Disk Space",
+          "script": "tests/windows/check_disk.ps1",
+          "type": "powershell",
+          "description": "Check available disk space on all drives",
+          "categories": ["storage", "capacity"]
+        },
+        {
+          "name": "Event Log Errors",
+          "script": "tests/windows/check_eventlog.ps1",
+          "type": "powershell",
+          "description": "Check for critical errors in Windows Event Log since last boot",
+          "categories": ["logs", "stability"]
+        },
+        {
+          "name": "Network Connectivity",
+          "script": "tests/windows/check_network.ps1",
+          "type": "powershell",
+          "description": "Verify network adapters and gateway connectivity",
+          "categories": ["connectivity", "network"]
+        }
+      ]
+    },
+    "IIS": {
+      "display_name": "IIS",
+      "description": "Internet Information Services web server",
+      "platform": "windows",
+      "critical": false,
+      "applicable_patch_types": ["Windows"],
+      "tests": [
+        {
+          "name": "IIS Sites and App Pools",
+          "script": "tests/windows/check_iis.ps1",
+          "type": "powershell",
+          "description": "Verify IIS application pools and sites are started",
+          "categories": ["service", "web", "availability"]
+        }
+      ]
+    },
+    "Linux OS": {
+      "display_name": "Linux OS",
+      "description": "Linux operating system health",
+      "platform": "linux",
+      "critical": true,
+      "applicable_patch_types": ["Linux", "Postgres", "Docker"],
+      "tests": [
+        {
+          "name": "System Services",
+          "script": "tests/linux/check_services.py",
+          "type": "python",
+          "description": "Check status of critical systemd services",
+          "categories": ["service", "availability"]
+        },
+        {
+          "name": "Disk Space",
+          "script": "tests/linux/check_disk.py",
+          "type": "python",
+          "description": "Check disk usage on all mounted filesystems",
+          "categories": ["storage", "capacity"]
+        },
+        {
+          "name": "Memory Usage",
+          "script": "tests/linux/check_memory.py",
+          "type": "python",
+          "description": "Check system memory and swap utilization",
+          "categories": ["capacity", "performance"]
+        },
+        {
+          "name": "Network Connectivity",
+          "script": "tests/linux/check_network.py",
+          "type": "python",
+          "description": "Verify network interfaces and gateway reachability",
+          "categories": ["connectivity", "network"]
+        }
+      ]
+    },
+    "PostgreSQL": {
+      "display_name": "PostgreSQL",
+      "description": "PostgreSQL database server",
+      "platform": "linux",
+      "critical": true,
+      "applicable_patch_types": ["Postgres"],
+      "tests": [
+        {
+          "name": "PostgreSQL Service",
+          "script": "tests/postgres/check_service.py",
+          "type": "python",
+          "description": "Verify PostgreSQL service is running",
+          "categories": ["service", "availability"]
+        },
+        {
+          "name": "Database Connection",
+          "script": "tests/postgres/check_connection.py",
+          "type": "python",
+          "description": "Test connection to PostgreSQL and run basic query",
+          "categories": ["connectivity", "database"]
+        },
+        {
+          "name": "Database Availability",
+          "script": "tests/postgres/check_databases.py",
+          "type": "python",
+          "description": "List and verify all databases are accessible",
+          "categories": ["database", "availability"]
+        },
+        {
+          "name": "Replication Lag",
+          "script": "tests/postgres/check_replication.py",
+          "type": "python",
+          "description": "Check streaming replication lag if configured",
+          "categories": ["database", "replication"]
+        },
+        {
+          "name": "Active Connections",
+          "script": "tests/postgres/check_connections.py",
+          "type": "python",
+          "description": "Check active connection count against max_connections",
+          "categories": ["database", "capacity"]
+        }
+      ]
+    },
+    "Docker Engine": {
+      "display_name": "Docker Engine",
+      "description": "Docker container runtime and running containers",
+      "platform": "linux",
+      "critical": true,
+      "applicable_patch_types": ["Docker"],
+      "tests": [
+        {
+          "name": "Docker Daemon",
+          "script": "tests/docker/check_daemon.py",
+          "type": "python",
+          "description": "Verify Docker daemon is running and responsive",
+          "categories": ["service", "availability"]
+        },
+        {
+          "name": "Container Status",
+          "script": "tests/docker/check_containers.py",
+          "type": "python",
+          "description": "Verify all expected containers are running",
+          "categories": ["availability", "containers"]
+        },
+        {
+          "name": "Container Health Checks",
+          "script": "tests/docker/check_health.py",
+          "type": "python",
+          "description": "Check Docker health status for all containers with health checks",
+          "categories": ["containers", "availability"]
+        },
+        {
+          "name": "Volume Mounts",
+          "script": "tests/docker/check_volumes.py",
+          "type": "python",
+          "description": "Verify critical volume mounts are accessible",
+          "categories": ["storage", "containers"]
+        }
+      ]
+    },
+    "Filebound": {
+      "display_name": "Filebound",
+      "description": "Filebound document management system",
+      "platform": "windows",
+      "critical": true,
+      "applicable_patch_types": ["Filebound"],
+      "tests": [
+        {
+          "name": "Filebound Service",
+          "script": "tests/filebound/check_service.ps1",
+          "type": "powershell",
+          "description": "Verify Filebound Windows services are running",
+          "categories": ["service", "availability"]
+        },
+        {
+          "name": "Web Application Health",
+          "script": "tests/filebound/check_webapp.py",
+          "type": "python",
+          "description": "HTTP health check on Filebound web interface",
+          "categories": ["web", "availability", "connectivity"]
+        },
+        {
+          "name": "Filebound Database",
+          "script": "tests/filebound/check_database.ps1",
+          "type": "powershell",
+          "description": "Test SQL Server connectivity for Filebound database",
+          "categories": ["database", "connectivity"]
+        },
+        {
+          "name": "File Storage Access",
+          "script": "tests/filebound/check_storage.py",
+          "type": "python",
+          "description": "Verify Filebound document storage path is accessible",
+          "categories": ["storage", "availability"]
+        }
+      ]
+    }
+  }
+}

@@ -24,24 +24,61 @@ from utils.test_runner import run_test
 from notifications import teams_notifier
 
 
-def load_config() -> dict:
-    config_path = BASE_DIR / "config" / "patch_config.json"
-    with open(config_path) as f:
-        return json.load(f)
+def load_configs() -> tuple[dict, dict]:
+    """Return (patch_config, app_config)."""
+    config_dir = BASE_DIR / "config"
+    with open(config_dir / "patch_config.json") as f:
+        patch_cfg = json.load(f)
+    with open(config_dir / "app_config.json") as f:
+        app_cfg = json.load(f)
+    return patch_cfg, app_cfg
+
+
+def _resolve_tests(app_entry: dict, app_cfg: dict) -> list[dict]:
+    """Return the filtered test list for one app entry from patch_config."""
+    app_name = app_entry["name"]
+    app_def = app_cfg["applications"].get(app_name)
+    if not app_def:
+        return []
+
+    test_filter = app_entry.get("test_filter", "all")
+    all_tests = app_def.get("tests", [])
+
+    if test_filter == "all":
+        return all_tests
+
+    # test_filter is a list of category names — keep tests that match any category
+    allowed = set(test_filter)
+    return [t for t in all_tests if allowed.intersection(t.get("categories", []))]
 
 
 # ---------------------------------------------------------------------------
 # Tool handlers
 # ---------------------------------------------------------------------------
 
-def handle_get_test_catalog(patching_type: str, config: dict) -> dict:
-    pt = config["patching_types"].get(patching_type)
+def handle_get_test_catalog(patching_type: str, patch_cfg: dict, app_cfg: dict) -> dict:
+    pt = patch_cfg["patching_types"].get(patching_type)
     if not pt:
         return {"error": f"Unknown patching type: {patching_type}"}
+
+    applications = []
+    for app_entry in pt.get("applications", []):
+        app_name = app_entry["name"]
+        app_def = app_cfg["applications"].get(app_name, {})
+        tests = _resolve_tests(app_entry, app_cfg)
+        applications.append({
+            "name":        app_name,
+            "description": app_def.get("description", ""),
+            "critical":    app_def.get("critical", False),
+            "platform":    app_def.get("platform", ""),
+            "test_filter": app_entry.get("test_filter", "all"),
+            "tests":       tests,
+        })
+
     return {
         "patching_type": patching_type,
-        "description": pt["description"],
-        "applications": pt["applications"],
+        "description":   pt["description"],
+        "applications":  applications,
     }
 
 
@@ -49,19 +86,22 @@ def handle_execute_test(
     test_name: str,
     application: str,
     parameters: dict | None,
-    config: dict,
+    patch_cfg: dict,
+    app_cfg: dict,
     patching_type: str,
     collected_results: list,
     dry_run: bool,
 ) -> dict:
-    pt = config["patching_types"].get(patching_type, {})
+    # Resolve which tests are in scope for this app under this patch type
+    pt = patch_cfg["patching_types"].get(patching_type, {})
     script_path = None
-    for app in pt.get("applications", []):
-        if app["name"].lower() == application.lower():
-            for test in app.get("tests", []):
-                if test["name"].lower() == test_name.lower():
-                    script_path = test["script"]
-                    break
+    for app_entry in pt.get("applications", []):
+        if app_entry["name"].lower() != application.lower():
+            continue
+        for test in _resolve_tests(app_entry, app_cfg):
+            if test["name"].lower() == test_name.lower():
+                script_path = test["script"]
+                break
 
     if script_path is None:
         result = {
@@ -124,10 +164,10 @@ Important rules:
 
 
 def run_validation(patch_type: str, target: str, dry_run: bool, webhook_url: str | None) -> int:
-    config = load_config()
+    patch_cfg, app_cfg = load_configs()
 
-    if patch_type not in config["patching_types"]:
-        valid = ", ".join(config["patching_types"].keys())
+    if patch_type not in patch_cfg["patching_types"]:
+        valid = ", ".join(patch_cfg["patching_types"].keys())
         print(f"ERROR: Unknown patch type '{patch_type}'. Valid types: {valid}")
         return 1
 
@@ -239,13 +279,16 @@ def run_validation(patch_type: str, target: str, dry_run: bool, webhook_url: str
                     continue
 
                 if block.name == "get_test_catalog":
-                    result = handle_get_test_catalog(block.input["patching_type"], config)
+                    result = handle_get_test_catalog(
+                        block.input["patching_type"], patch_cfg, app_cfg
+                    )
                 elif block.name == "execute_test":
                     result = handle_execute_test(
                         test_name=block.input["test_name"],
                         application=block.input["application"],
                         parameters=block.input.get("parameters"),
-                        config=config,
+                        patch_cfg=patch_cfg,
+                        app_cfg=app_cfg,
                         patching_type=patch_type,
                         collected_results=collected_results,
                         dry_run=dry_run,
