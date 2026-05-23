@@ -1,0 +1,238 @@
+{
+  "patching_types": {
+    "SQL": {
+      "description": "Microsoft SQL Server patching validation",
+      "applications": [
+        {
+          "name": "SQL Server Engine",
+          "critical": true,
+          "tests": [
+            {
+              "name": "SQL Server Service Status",
+              "script": "tests/sql/check_service.ps1",
+              "type": "powershell",
+              "description": "Verify MSSQLSERVER service is running"
+            },
+            {
+              "name": "SQL Server Agent Status",
+              "script": "tests/sql/check_agent.ps1",
+              "type": "powershell",
+              "description": "Verify SQL Server Agent service is running"
+            },
+            {
+              "name": "Database Connectivity",
+              "script": "tests/sql/check_connectivity.ps1",
+              "type": "powershell",
+              "description": "Test actual database connection and basic query"
+            },
+            {
+              "name": "Database Availability",
+              "script": "tests/sql/check_databases.ps1",
+              "type": "powershell",
+              "description": "Verify all user databases are online and accessible"
+            },
+            {
+              "name": "Recent Backup Status",
+              "script": "tests/sql/check_backups.ps1",
+              "type": "powershell",
+              "description": "Check last backup time for all databases"
+            }
+          ]
+        }
+      ]
+    },
+    "Windows": {
+      "description": "Windows Server OS patching validation",
+      "applications": [
+        {
+          "name": "Windows OS",
+          "critical": true,
+          "tests": [
+            {
+              "name": "Critical Services Status",
+              "script": "tests/windows/check_services.ps1",
+              "type": "powershell",
+              "description": "Verify critical Windows services are running"
+            },
+            {
+              "name": "Disk Space",
+              "script": "tests/windows/check_disk.ps1",
+              "type": "powershell",
+              "description": "Check available disk space on all drives"
+            },
+            {
+              "name": "Event Log Errors",
+              "script": "tests/windows/check_eventlog.ps1",
+              "type": "powershell",
+              "description": "Check for critical errors in Windows Event Log since last boot"
+            },
+            {
+              "name": "Network Connectivity",
+              "script": "tests/windows/check_network.ps1",
+              "type": "powershell",
+              "description": "Verify network adapters and gateway connectivity"
+            }
+          ]
+        },
+        {
+          "name": "IIS",
+          "critical": false,
+          "tests": [
+            {
+              "name": "IIS Sites and App Pools",
+              "script": "tests/windows/check_iis.ps1",
+              "type": "powershell",
+              "description": "Verify IIS application pools and sites are started"
+            }
+          ]
+        }
+      ]
+    },
+    "Linux": {
+      "description": "Linux OS patching validation",
+      "applications": [
+        {
+          "name": "Linux OS",
+          "critical": true,
+          "tests": [
+            {
+              "name": "System Services",
+              "script": "tests/linux/check_services.py",
+              "type": "python",
+              "description": "Check status of critical systemd services"
+            },
+            {
+              "name": "Disk Space",
+              "script": "tests/linux/check_disk.py",
+              "type": "python",
+              "description": "Check disk usage on all mounted filesystems"
+            },
+            {
+              "name": "Memory Usage",
+              "script": "tests/linux/check_memory.py",
+              "type": "python",
+              "description": "Check system memory and swap utilization"
+            },
+            {
+              "name": "Network Connectivity",
+              "script": "tests/linux/check_network.py",
+              "type": "python",
+              "description": "Verify network interfaces and gateway reachability"
+            }
+          ]
+        }
+      ]
+    },
+    "Postgres": {
+      "description": "PostgreSQL database patching validation",
+      "applications": [
+        {
+          "name": "PostgreSQL",
+          "critical": true,
+          "tests": [
+            {
+              "name": "PostgreSQL Service",
+              "script": "tests/postgres/check_service.py",
+              "type": "python",
+              "description": "Verify PostgreSQL service is running"
+            },
+            {
+              "name": "Database Connection",
+              "script": "tests/postgres/check_connection.py",
+              "type": "python",
+              "description": "Test connection to PostgreSQL and run basic query"
+            },
+            {
+              "name": "Database Availability",
+              "script": "tests/postgres/check_databases.py",
+              "type": "python",
+              "description": "List and verify all databases are accessible"
+            },
+            {
+              "name": "Replication Lag",
+              "script": "tests/postgres/check_replication.py",
+              "type": "python",
+              "description": "Check streaming replication lag if configured"
+            },
+            {
+              "name": "Active Connections",
+              "script": "tests/postgres/check_connections.py",
+              "type": "python",
+              "description": "Check active connection count against max_connections"
+            }
+          ]
+        }
+      ]
+    },
+    "Docker": {
+      "description": "Docker container reset and patching validation",
+      "applications": [
+        {
+          "name": "Docker Engine",
+          "critical": true,
+          "tests": [
+            {
+              "name": "Docker Daemon",
+              "script": "tests/docker/check_daemon.py",
+              "type": "python",
+              "description": "Verify Docker daemon is running and responsive"
+            },
+            {
+              "name": "Container Status",
+              "script": "tests/docker/check_containers.py",
+              "type": "python",
+              "description": "Verify all expected containers are running"
+            },
+            {
+              "name": "Container Health Checks",
+              "script": "tests/docker/check_health.py",
+              "type": "python",
+              "description": "Check Docker health status for all containers with health checks"
+            },
+            {
+              "name": "Volume Mounts",
+              "script": "tests/docker/check_volumes.py",
+              "type": "python",
+              "description": "Verify critical volume mounts are accessible"
+            }
+          ]
+        }
+      ]
+    },
+    "Filebound": {
+      "description": "Filebound document management system patching validation",
+      "applications": [
+        {
+          "name": "Filebound Application",
+          "critical": true,
+          "tests": [
+            {
+              "name": "Filebound Service",
+              "script": "tests/filebound/check_service.ps1",
+              "type": "powershell",
+              "description": "Verify Filebound Windows services are running"
+            },
+            {
+              "name": "Web Application Health",
+              "script": "tests/filebound/check_webapp.py",
+              "type": "python",
+              "description": "HTTP health check on Filebound web interface"
+            },
+            {
+              "name": "Filebound Database",
+              "script": "tests/filebound/check_database.ps1",
+              "type": "powershell",
+              "description": "Test SQL Server connectivity for Filebound database"
+            },
+            {
+              "name": "File Storage Access",
+              "script": "tests/filebound/check_storage.py",
+              "type": "python",
+              "description": "Verify Filebound document storage path is accessible"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
